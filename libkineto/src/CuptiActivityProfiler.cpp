@@ -114,11 +114,13 @@ void CuptiActivityProfiler::setMaxGpuBufferSize(int64_t size) {
 
 void CuptiActivityProfiler::enableGpuTracing() {
 #ifdef _WIN32
+#if CUDA_VERSION >= 12000
   CUPTI_CALL(cuptiActivityRegisterTimestampCallback([]() -> uint64_t {
     auto system = std::chrono::time_point_cast<std::chrono::nanoseconds>(
         std::chrono::system_clock::now());
     return system.time_since_epoch().count();
   }));
+#endif // CUDA_VERSION >= 12000
 #else
 #if CUDA_VERSION >= 11060
   use_cupti_tsc() = config().getTSCTimestampFlag();

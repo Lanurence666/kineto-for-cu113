@@ -10,6 +10,10 @@
 
 #include <cupti.h>
 
+#ifndef OCC_LIMIT_BARRIERS
+#define OCC_LIMIT_BARRIERS 0x10
+#endif
+
 #include <fmt/format.h>
 
 // TODO(T90238193)
@@ -502,10 +506,12 @@ inline const std::string GpuActivity<CUpti_ActivityKernelType>::metadataJson() c
         "blockLimitRegs": {},
         "blockLimitSharedMem": {},
         "blockLimitWarps": {},
-        "blockLimitBlocks": {},
-        "blockLimitBarriers": {},
-        "allocatedRegistersPerBlock": {},
-        "allocatedSharedMemPerBlock": {}
+      "blockLimitBlocks": {},
+#if CUDA_VERSION >= 12000
+      "blockLimitBarriers": {},
+#endif
+      "allocatedRegistersPerBlock": {},
+      "allocatedSharedMemPerBlock": {}
       }}{}{})JSON",
       kernel.queued, kernel.deviceId, kernel.contextId,
       kernel.streamId, kernel.correlationId,
@@ -522,7 +528,9 @@ inline const std::string GpuActivity<CUpti_ActivityKernelType>::metadataJson() c
       occMetrics.result.blockLimitSharedMem,
       occMetrics.result.blockLimitWarps,
       occMetrics.result.blockLimitBlocks,
+#if CUDA_VERSION >= 12000
       occMetrics.result.blockLimitBarriers,
+#endif
       occMetrics.result.allocatedRegistersPerBlock,
       occMetrics.result.allocatedSharedMemPerBlock,
       getGraphNodeMetadata(kernel),
